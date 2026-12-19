@@ -11,6 +11,7 @@ import "./styles.css";
 import SiteHeader from "./components/site-header";
 import SiteFooter from "./components/site-footer";
 import DonationModal from "./components/donation-modal";
+import TempleChatbot from "./components/temple-chatbot";
 
 import Home from "./pages/home";
 import About from "./pages/about";
@@ -85,6 +86,8 @@ function App() {
           }
         />
       )}
+
+      <TempleChatbot onDonate={onDonate} />
     </div>
   );
 }
