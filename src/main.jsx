@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { Suspense, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   BrowserRouter,
@@ -13,15 +13,15 @@ import SiteFooter from "./components/site-footer";
 import DonationModal from "./components/donation-modal";
 import TempleChatbot from "./components/temple-chatbot";
 
-import Home from "./pages/home";
-import About from "./pages/about";
-import Seva from "./pages/seva";
-import Gallery from "./pages/gallery";
-import Stories from "./pages/stories";
-import Donate from "./pages/donate";
-import Contact from "./pages/contact";
-
 import { LanguageProvider } from "./context/language-context";
+
+const Home = React.lazy(() => import("./pages/home"));
+const About = React.lazy(() => import("./pages/about"));
+const Seva = React.lazy(() => import("./pages/seva"));
+const Gallery = React.lazy(() => import("./pages/gallery"));
+const Stories = React.lazy(() => import("./pages/stories"));
+const Donate = React.lazy(() => import("./pages/donate"));
+const Contact = React.lazy(() => import("./pages/contact"));
 
 function App() {
   const [donationOpen, setDonationOpen] =
@@ -35,47 +35,60 @@ function App() {
     <div className="min-h-screen bg-[#fbf7ef] text-[#2b2119]">
       <SiteHeader onDonate={onDonate} />
 
-      <Routes>
-        <Route
-          path="/"
-          element={<Home onDonate={onDonate} />}
-        />
+      <Suspense
+        fallback={
+          <div
+            className="grid min-h-[55vh] place-items-center"
+            role="status"
+            aria-busy="true"
+            aria-label="Loading page"
+          >
+            <span className="h-10 w-10 animate-spin rounded-full border-4 border-[#eadfcf] border-t-[#8f2d0c]" />
+          </div>
+        }
+      >
+        <Routes>
+          <Route
+            path="/"
+            element={<Home onDonate={onDonate} />}
+          />
 
-        <Route
-          path="/about"
-          element={<About />}
-        />
+          <Route
+            path="/about"
+            element={<About />}
+          />
 
-        <Route
-          path="/seva"
-          element={<Seva onDonate={onDonate} />}
-        />
+          <Route
+            path="/seva"
+            element={<Seva onDonate={onDonate} />}
+          />
 
-        <Route
-          path="/gallery"
-          element={<Gallery />}
-        />
+          <Route
+            path="/gallery"
+            element={<Gallery />}
+          />
 
-        <Route
-          path="/stories"
-          element={<Stories onDonate={onDonate} />}
-        />
+          <Route
+            path="/stories"
+            element={<Stories onDonate={onDonate} />}
+          />
 
-        <Route
-          path="/donate"
-          element={<Donate />}
-        />
+          <Route
+            path="/donate"
+            element={<Donate />}
+          />
 
-        <Route
-          path="/contact"
-          element={<Contact />}
-        />
+          <Route
+            path="/contact"
+            element={<Contact />}
+          />
 
-        <Route
-          path="*"
-          element={<Home onDonate={onDonate} />}
-        />
-      </Routes>
+          <Route
+            path="*"
+            element={<Home onDonate={onDonate} />}
+          />
+        </Routes>
+      </Suspense>
 
       <SiteFooter onDonate={onDonate} />
 
