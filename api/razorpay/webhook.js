@@ -2,6 +2,10 @@ import {
   getEnv,
   jsonError,
   markDonationPaid,
+  markDonationFailed,
+  markDonationRefunded,
+  razorpayRequest,
+  supabaseRequest,
   verifyHmac,
 } from "../../server/donations.js";
 
@@ -36,12 +40,62 @@ export default async function handler(request, response) {
     }
 
     const event = JSON.parse(rawBody.toString("utf8"));
+    const eventId = typeof event.id === "string" ? event.id : "";
+    if (eventId) {
+      const existing = await supabaseRequest(
+        `razorpay_webhook_events?select=event_id&event_id=eq.${encodeURIComponent(eventId)}&limit=1`,
+      );
+      if (existing.length > 0) {
+        return response.status(200).json({ received: true, duplicate: true });
+      }
+    }
+
     if (event.event === "payment.captured") {
       const payment = event.payload?.payment?.entity;
       if (!payment?.id || !payment.order_id) {
         return jsonError(response, 400, "Captured payment data is incomplete.");
       }
       await markDonationPaid(payment);
+    }
+    if (event.event === "payment.failed") {
+      const payment = event.payload?.payment?.entity;
+      if (!payment?.order_id) {
+        return jsonError(response, 400, "Failed payment data is incomplete.");
+      }
+      await markDonationFailed(payment);
+    }
+    if (
+      event.event === "payment.refunded" ||
+      event.event === "refund.processed"
+    ) {
+      const payment = event.payload?.payment?.entity;
+      if (payment?.order_id) {
+        await markDonationRefunded(payment);
+      } else {
+        const paymentId =
+          event.payload?.refund?.entity?.payment_id ||
+          event.payload?.payment?.entity?.id;
+        if (paymentId) {
+          const resolvedPayment = await razorpayRequest(
+            `payments/${encodeURIComponent(paymentId)}`,
+          );
+          if (resolvedPayment.order_id) {
+            await markDonationRefunded(resolvedPayment);
+          }
+        }
+      }
+    }
+
+    if (eventId) {
+      await supabaseRequest("razorpay_webhook_events", {
+        method: "POST",
+        headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify({
+          event_id: eventId,
+          event_type: event.event || "unknown",
+          processed_at: new Date().toISOString(),
+        }),
+      });
     }
 
     return response.status(200).json({ received: true });

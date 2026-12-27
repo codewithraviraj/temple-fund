@@ -10,6 +10,16 @@ export const CONFIG = {
 
   accountName: "Sri Sri 108 Sarwjanik Maa Kali Balajee Babosa Mandir Trust",
 
+  eightyG: {
+    enabled: true,
+    minimumDonation: 2000,
+    registrationNumber: "AALTM3858MF20261",
+    pan: "AALTM3858M",
+    validFrom: "2026-12-21",
+    validUntil: "2029-12-21",
+    receiptPrefix: "ON/MKBBMPCT/2026-27/",
+  },
+
   campaign: {
     title: "Restore the sanctum. Preserve a living tradition.",
     summary:

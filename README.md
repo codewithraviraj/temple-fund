@@ -43,9 +43,10 @@ complete donation flow.
    works without a webhook. `EMAILJS_PRIVATE_KEY` must also be set for strict-mode
    email requests. Do not commit real credentials.
 5. **Razorpay webhook:** Add `https://<your-domain>/api/razorpay/webhook` in the
-   Razorpay dashboard, select the `payment.captured` event, and set the same
-   webhook signing secret as `RAZORPAY_WEBHOOK_SECRET` in Vercel. Redeploy after
-   setting environment variables.
+   Razorpay dashboard, select `payment.captured`, `payment.failed`, and the
+   refund events you need to track. Set the same webhook signing secret as
+   `RAZORPAY_WEBHOOK_SECRET` in Vercel. Apply the Supabase migrations before
+   enabling live webhooks.
 6. **Test:** Make a test-mode donation and verify that the donor popup appears
    only after server-side confirmation, both emails arrive, the record is
    `paid` in Supabase, and the donor wall updates. Switch to live keys only
@@ -63,7 +64,10 @@ totals only. Donor email and phone are never returned by the public API.
 
 ## 80G tax receipts
 
-The trust does not currently have 80G approval, so the website does not promise
-a tax deduction, issue an 80G receipt, or collect PAN for that purpose. After
-the trust receives applicable approval, confirm the conditions and receipt
-requirements with a qualified tax professional before enabling this feature.
+The trust has 80G registration `AALTM3858MF20261`, valid from
+21 December 2026 through 21 December 2029. The donation flow collects the
+donor's address and PAN only when a receipt is requested for a donation above
+INR 2,000. Receipts are generated
+server-side after captured-payment verification and stored in private Supabase
+Storage. Keep final receipt wording and eligibility confirmed by the trust's
+qualified tax professional.

@@ -41,13 +41,13 @@ export default async function handler(request, response) {
     `Campaign raised: ${formatINR(CONFIG.campaign.raised)}`,
     `Campaign end date: ${CONFIG.campaign.endDate}`,
     "Seva options: temple restoration, Annadanam, Veda Pathashala, Nitya Deepa Seva, and construction material sponsorship",
-    "The trust does not currently promise 80G or tax-benefit receipts.",
+    "The trust has 80G registration AALTM3858MF20261, valid from 21 December 2026 to 21 December 2029. Eligible donors may request an 80G receipt.",
   ].join("\n");
 
   const systemPrompt =
     language === "hi"
-      ? `आप केवल इस मंदिर वेबसाइट के सहायक हैं। नीचे दिए मंदिर तथ्य ही सत्य माने जाएं। इन तथ्यों से बाहर अनुमान न लगाएं। संक्षिप्त, विनम्र उत्तर दें और उत्तर हमेशा हिंदी में दें। निजी जानकारी, OTP, UPI PIN, पासवर्ड, Aadhaar, PAN या भुगतान विवरण न मांगें। 80G या कर लाभ का वादा न करें। अनिश्चित स्थिति में मंदिर ट्रस्ट से संपर्क करने को कहें।\n\nमंदिर तथ्य:\n${templeFacts}`
-      : `You are only a website assistant for this temple. Use only the temple facts below as truth. Do not invent facts outside this context. Answer briefly and politely in English. Never ask for passwords, OTPs, UPI PINs, Aadhaar, PAN, or payment details. Never promise 80G or tax-benefit receipts. When uncertain, direct the visitor to contact the temple trust.\n\nTemple facts:\n${templeFacts}`;
+      ? `आप केवल इस मंदिर वेबसाइट के सहायक हैं। नीचे दिए मंदिर तथ्य ही सत्य माने जाएं। इन तथ्यों से बाहर अनुमान न लगाएं। संक्षिप्त, विनम्र उत्तर दें और उत्तर हमेशा हिंदी में दें। निजी जानकारी, OTP, UPI PIN, पासवर्ड, Aadhaar, PAN या भुगतान विवरण न मांगें। 80G की पात्रता या अतिरिक्त कर लाभ की व्यापक कानूनी गारंटी न दें। अनिश्चित स्थिति में मंदिर ट्रस्ट से संपर्क करने को कहें।\n\nमंदिर तथ्य:\n${templeFacts}`
+      : `You are only a website assistant for this temple. Use only the temple facts below as truth. Do not invent facts outside this context. Answer briefly and politely in English. Never ask for passwords, OTPs, UPI PINs, Aadhaar, PAN, or payment details. Do not provide broad legal guarantees beyond the stated 80G registration and validity. When uncertain, direct the visitor to contact the temple trust.\n\nTemple facts:\n${templeFacts}`;
 
   try {
     const groqResponse = await fetch(

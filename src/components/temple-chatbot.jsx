@@ -120,8 +120,8 @@ function getAnswer(question, language, onDonate) {
   ) {
     return {
       text: hindi
-        ? "80G या कर लाभ की रसीद पर कोई वादा नहीं किया जाता। विशेष रसीद से संबंधित प्रश्न के लिए कृपया मंदिर ट्रस्ट से पुष्टि करें।"
-        : "The trust does not promise 80G or tax-benefit receipts unless applicable approval is confirmed. Please contact the trust for receipt-specific questions.",
+        ? "ट्रस्ट के पास 80G पंजीकरण AALTM3858MF20261 है, जो 21 दिसंबर 2026 से 21 दिसंबर 2029 तक वैध है। पात्र दान के लिए दान पृष्ठ पर रसीद का अनुरोध किया जा सकता है।"
+        : "The trust has 80G registration AALTM3858MF20261, valid from 21 December 2026 to 21 December 2029. Eligible donations may request an 80G receipt on the donation page.",
       link: { to: "/contact", label: hindi ? "ट्रस्ट से संपर्क करें" : "Contact the trust" },
     };
   }

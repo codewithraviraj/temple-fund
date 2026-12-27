@@ -53,6 +53,10 @@ export default function DonationExperience() {
     name: "",
     email: "",
     phone: "",
+    address: "",
+    pan: "",
+    eightyGRequested: false,
+    eightyGConsent: false,
     publicOptIn: false,
     displayName: "",
   });
@@ -74,6 +78,8 @@ export default function DonationExperience() {
     donationType === "money"
       ? Number(customAmount || amount) || 0
       : materialTotal;
+  const eightyGEligible =
+    CONFIG.eightyG.enabled && donationAmount > CONFIG.eightyG.minimumDonation;
   const materialSummary =
     donationType === "materials"
       ? CONFIG.constructionMaterials
@@ -94,6 +100,16 @@ export default function DonationExperience() {
   const updateDonor = (field, value) => {
     setDonor((current) => ({ ...current, [field]: value }));
   };
+
+  useEffect(() => {
+    if (!eightyGEligible && donor.eightyGRequested) {
+      setDonor((current) => ({
+        ...current,
+        eightyGRequested: false,
+        eightyGConsent: false,
+      }));
+    }
+  }, [donor.eightyGRequested, eightyGEligible]);
 
   const checkPaymentStatus = async (currentOrderId) => {
     const response = await fetch(
@@ -169,6 +185,33 @@ export default function DonationExperience() {
       return;
     }
 
+    if (donor.eightyGRequested && eightyGEligible) {
+      if (donor.address.trim().length < 10) {
+        setErrorMessage(
+          isHindi
+            ? "80G रसीद के लिए कृपया पूरा पता दर्ज करें।"
+            : "Please enter your complete address for the 80G receipt.",
+        );
+        return;
+      }
+      if (!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(donor.pan.trim().toUpperCase())) {
+        setErrorMessage(
+          isHindi
+            ? "कृपया मान्य PAN नंबर दर्ज करें।"
+            : "Please enter a valid PAN number.",
+        );
+        return;
+      }
+      if (!donor.eightyGConsent) {
+        setErrorMessage(
+          isHindi
+            ? "80G रसीद के लिए कृपया सहमति दें।"
+            : "Please consent to process your details for the 80G receipt.",
+        );
+        return;
+      }
+    }
+
     if (!Number.isSafeInteger(donationAmount) || donationAmount < 1) {
       setErrorMessage(
         isHindi
@@ -198,6 +241,14 @@ export default function DonationExperience() {
           },
           donationType,
           itemSummary: materialSummary,
+          quantities: donationType === "materials" ? quantities : undefined,
+          eightyG: donor.eightyGRequested && eightyGEligible
+            ? {
+                address: donor.address.trim(),
+                pan: donor.pan.trim().toUpperCase(),
+                consent: donor.eightyGConsent,
+              }
+            : null,
         }),
       });
       const order = await readApiResponse(response);
@@ -491,11 +542,77 @@ export default function DonationExperience() {
         )}
       </section>
 
-      <section className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950">
-        {isHindi
-          ? "अभी ट्रस्ट को 80G अनुमोदन प्राप्त नहीं है। फिलहाल दान पर 80G कर कटौती या 80G रसीद उपलब्ध नहीं है।"
-          : "The trust does not currently have 80G approval. No 80G tax deduction or 80G receipt can be offered at this time."}
+      {eightyGEligible && (
+      <section className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm leading-6 text-emerald-950">
+        <label className="flex cursor-pointer items-start gap-3">
+          <input
+            type="checkbox"
+            checked={donor.eightyGRequested}
+            onChange={(event) =>
+              updateDonor("eightyGRequested", event.target.checked)
+            }
+            className="mt-1 h-4 w-4 shrink-0 accent-[#a45416]"
+          />
+          <span className="font-semibold">
+            {isHindi ? "80G रसीद का अनुरोध करें" : "Request an 80G receipt"}
+          </span>
+        </label>
+
+        {donor.eightyGRequested && (
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <label className="text-xs font-bold uppercase tracking-widest text-[#806c5c] sm:col-span-2">
+              {isHindi ? "पूरा पता" : "Complete address"} *
+              <textarea
+                required
+                rows={3}
+                maxLength={500}
+                value={donor.address}
+                onChange={(event) => updateDonor("address", event.target.value)}
+                autoComplete="street-address"
+                className="mt-2 w-full resize-none rounded-xl border border-[#ddcfbd] bg-white px-4 py-3 text-sm normal-case outline-none focus:border-[#a45416]"
+              />
+            </label>
+            <label className="text-xs font-bold uppercase tracking-widest text-[#806c5c]">
+              PAN *
+              <input
+                required
+                maxLength={10}
+                value={donor.pan}
+                onChange={(event) =>
+                  updateDonor("pan", event.target.value.toUpperCase())
+                }
+                placeholder="ABCDE1234F"
+                className="mt-2 w-full rounded-xl border border-[#ddcfbd] bg-white px-4 py-3 text-sm normal-case outline-none focus:border-[#a45416]"
+              />
+            </label>
+          </div>
+        )}
+
+        {donor.eightyGRequested && (
+          <label className="mt-4 flex cursor-pointer items-start gap-3 text-xs leading-5">
+            <input
+              type="checkbox"
+              checked={donor.eightyGConsent}
+              onChange={(event) =>
+                updateDonor("eightyGConsent", event.target.checked)
+              }
+              className="mt-1 h-4 w-4 shrink-0 accent-[#a45416]"
+            />
+            <span>
+              {isHindi
+                ? "मैं सहमति देता/देती हूं कि 80G रसीद बनाने और भेजने के लिए मेरे नाम, पता, PAN और फोन का उपयोग किया जाए।"
+                : "I consent to using my name, address, PAN, and phone to issue and send the 80G receipt."}
+            </span>
+          </label>
+        )}
+
+        <p className="mt-3 text-xs leading-5">
+          {isHindi
+            ? "80G पंजीकरण: AALTM3858MF20261 | वैधता: 21/12/2026 से 21/12/2029"
+            : "80G registration: AALTM3858MF20261 | Valid: 21 December 2026 to 21 December 2029"}
+        </p>
       </section>
+      )}
 
       <section className="mt-5 rounded-[1.6rem] border border-[#eadfcf] bg-[#fffaf2] p-6">
         <h3 className="font-serif text-2xl font-semibold text-[#35291f]">

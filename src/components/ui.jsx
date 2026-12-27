@@ -195,8 +195,8 @@ export function TrustNotice() {
       <ShieldCheck size={16} className="mt-0.5 shrink-0 text-[#8f2d0c]" />
       <span>
         Razorpay verifies captured donations server-side. Email acknowledgements
-        follow payment confirmation; 80G receipts are unavailable until the
-        trust receives applicable approval.
+        follow payment confirmation. Eligible 80G receipts can be requested
+        during donation.
       </span>
     </div>
   );

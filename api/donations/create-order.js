@@ -1,4 +1,5 @@
 import {
+  calculateMaterialDonation,
   getEnv,
   jsonError,
   razorpayRequest,
@@ -38,7 +39,8 @@ export default async function handler(request, response) {
 
     const body = request.body || {};
     const donor = body.donor || {};
-    const amount = Number(body.amount);
+    let amount = Number(body.amount);
+    let itemSummary = cleanText(body.itemSummary, 500);
     const donorName = cleanText(donor.name, 120);
     const donorEmail = cleanText(donor.email, 254).toLowerCase();
     const donorPhone = cleanText(donor.phone, 30);
@@ -46,9 +48,33 @@ export default async function handler(request, response) {
     const displayName = publicOptIn
       ? cleanText(donor.displayName || donorName, 80)
       : "";
+    const eightyG = body.eightyG || null;
+    const eightyGAddress =
+      eightyG?.consent === true ? cleanText(eightyG.address, 500) : "";
+    const eightyGPan =
+      eightyG?.consent === true
+        ? cleanText(eightyG.pan, 10).toUpperCase()
+        : "";
+
+    if (body.donationType === "materials") {
+      try {
+        const calculated = calculateMaterialDonation(body.quantities);
+        amount = calculated.amount;
+        itemSummary = calculated.summary;
+      } catch (error) {
+        return jsonError(response, 400, error.message);
+      }
+    }
 
     if (!Number.isSafeInteger(amount) || amount < 1 || amount > 10000000) {
       return jsonError(response, 400, "Enter a valid donation amount.");
+    }
+    if (eightyG !== null && amount <= 2000) {
+      return jsonError(
+        response,
+        400,
+        "An 80G receipt can only be requested for donations above INR 2,000.",
+      );
     }
     if (donorName.length < 2) {
       return jsonError(response, 400, "Enter your name.");
@@ -58,6 +84,18 @@ export default async function handler(request, response) {
     }
     if (publicOptIn && !displayName) {
       return jsonError(response, 400, "Enter a public display name.");
+    }
+    if (eightyG !== null) {
+      if (
+        eightyGAddress.length < 10 ||
+        !/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(eightyGPan)
+      ) {
+        return jsonError(
+          response,
+          400,
+          "Enter a valid address and PAN for the 80G receipt.",
+        );
+      }
     }
     if (!["money", "materials"].includes(body.donationType)) {
       return jsonError(response, 400, "Choose a valid donation type.");
@@ -88,7 +126,11 @@ export default async function handler(request, response) {
         public_opt_in: publicOptIn,
         public_display_name: displayName || null,
         donation_type: body.donationType,
-        item_summary: cleanText(body.itemSummary, 500),
+        item_summary: itemSummary,
+        eighty_g_requested: eightyG !== null,
+        eighty_g_address: eightyGAddress || null,
+        eighty_g_pan: eightyGPan || null,
+        eighty_g_consent_at: eightyG !== null ? new Date().toISOString() : null,
         status: "pending",
         razorpay_order_id: order.id,
       }),
