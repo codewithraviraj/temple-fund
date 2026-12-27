@@ -79,8 +79,21 @@ export default async function handler(request, response) {
     if (donorName.length < 2) {
       return jsonError(response, 400, "Enter your name.");
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(donorEmail)) {
+    if (
+      donorEmail &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(donorEmail)
+    ) {
       return jsonError(response, 400, "Enter a valid email address.");
+    }
+    if (
+      !donorEmail &&
+      !/^[+]?[\d\s-]{10,16}$/.test(donorPhone)
+    ) {
+      return jsonError(
+        response,
+        400,
+        "Enter a mobile number when no email address is provided.",
+      );
     }
     if (publicOptIn && !displayName) {
       return jsonError(response, 400, "Enter a public display name.");
@@ -121,7 +134,7 @@ export default async function handler(request, response) {
         amount_rupees: amount,
         currency: "INR",
         donor_name: donorName,
-        donor_email: donorEmail,
+        donor_email: donorEmail || null,
         donor_phone: donorPhone || null,
         public_opt_in: publicOptIn,
         public_display_name: displayName || null,

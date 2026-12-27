@@ -97,6 +97,26 @@ async function supabaseStorage(path, options = {}) {
   return response.json();
 }
 
+export async function downloadSupabaseStorageObject(bucket, path) {
+  const url = getEnv("SUPABASE_URL").replace(/\/$/, "");
+  const serviceKey = getEnv("SUPABASE_SERVICE_ROLE_KEY");
+  const response = await fetch(
+    `${url}/storage/v1/object/${bucket}/${encodeURI(path)}`,
+    {
+      headers: {
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
+      },
+    },
+  );
+  if (!response.ok) {
+    const details = await response.text();
+    console.error("Supabase receipt download failed:", response.status, details);
+    throw new Error("The donation receipt could not be downloaded.");
+  }
+  return Buffer.from(await response.arrayBuffer());
+}
+
 export async function razorpayRequest(path, options = {}) {
   const keyId = getEnv("RAZORPAY_KEY_ID");
   const keySecret = getEnv("RAZORPAY_KEY_SECRET");
@@ -132,6 +152,34 @@ export function verifyHmac(message, signature, secret) {
   );
 }
 
+export function signReceiptOrderId(orderId) {
+  return createHmac("sha256", getEnv("RAZORPAY_KEY_SECRET"))
+    .update(orderId)
+    .digest("hex");
+}
+
+function getPublicAppUrl() {
+  const configuredUrl =
+    process.env.PUBLIC_APP_URL?.trim() ||
+    process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim() ||
+    process.env.VERCEL_URL?.trim();
+  if (!configuredUrl) {
+    throw new Error(
+      "Set PUBLIC_APP_URL or deploy with Vercel URL environment variables to send receipt links.",
+    );
+  }
+  return new URL(
+    configuredUrl.startsWith("http") ? configuredUrl : `https://${configuredUrl}`,
+  ).origin;
+}
+
+export function getDonationReceiptUrl(orderId) {
+  return new URL(
+    `/api/donations/receipt?orderId=${encodeURIComponent(orderId)}&signature=${signReceiptOrderId(orderId)}`,
+    getPublicAppUrl(),
+  ).toString();
+}
+
 export async function getDonationByOrder(orderId) {
   const rows = await supabaseRequest(
     `donations?select=*&razorpay_order_id=eq.${encodeURIComponent(orderId)}&limit=1`,
@@ -162,6 +210,9 @@ async function sendEmail(templateId, templateParams) {
 }
 
 async function sendDonationEmails(donation, paymentId) {
+  const orderId = donation.razorpay_order_id;
+  const receiptUrl = getDonationReceiptUrl(orderId);
+
   const sharedParams = {
     donation_id: donation.id,
     donor_name: donation.donor_name,
@@ -175,21 +226,24 @@ async function sendDonationEmails(donation, paymentId) {
     donation_date: new Date().toISOString(),
     public_opt_in: donation.public_opt_in ? "Yes" : "No",
     eighty_g_receipt_number: donation.eighty_g_receipt_number || "",
-    eighty_g_receipt_url: donation.eighty_g_receipt_pdf_url || "",
+    eighty_g_receipt_url: donation.eighty_g_receipt_number ? receiptUrl : "",
+    receipt_url: receiptUrl,
     temple_name: "Sri Sri 108 Sarwjanik Maa Kali Balajee Babosa Mandir",
     temple_email: getEnv("TEMPLE_NOTIFICATION_EMAIL"),
   };
 
   let donorSent = false;
   let adminSent = false;
-  try {
-    await sendEmail(getEnv("EMAILJS_DONOR_TEMPLATE_ID"), {
-      ...sharedParams,
-      to_email: donation.donor_email,
-    });
-    donorSent = true;
-  } catch (error) {
-    console.error("Donor confirmation email failed:", error);
+  if (donation.donor_email) {
+    try {
+      await sendEmail(getEnv("EMAILJS_DONOR_TEMPLATE_ID"), {
+        ...sharedParams,
+        to_email: donation.donor_email,
+      });
+      donorSent = true;
+    } catch (error) {
+      console.error("Donor confirmation email failed:", error);
+    }
   }
   try {
     await sendEmail(getEnv("EMAILJS_ADMIN_TEMPLATE_ID"), {
@@ -216,7 +270,12 @@ async function sendDonationEmails(donation, paymentId) {
 
 async function issueEightyGReceipt(donation, paymentId) {
   if (!donation.eighty_g_requested) return donation;
-  if (donation.eighty_g_receipt_status === "issued") return donation;
+  if (
+    donation.eighty_g_receipt_status === "issued" &&
+    donation.eighty_g_receipt_pdf_path
+  ) {
+    return donation;
+  }
 
   const today = new Date();
   const validFrom = new Date(`${EIGHTY_G.validFrom}T00:00:00Z`);
@@ -292,15 +351,6 @@ async function issueEightyGReceipt(donation, paymentId) {
     body: pdfBytes,
   });
 
-  const signed = await supabaseStorage(
-    `object/sign/80g-receipts/${encodeURI(path)}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ expiresIn: 604800 }),
-    },
-  );
-
   const issuedAt = today.toISOString();
   await supabaseRequest(
     `donations?id=eq.${encodeURIComponent(donation.id)}`,
@@ -319,9 +369,6 @@ async function issueEightyGReceipt(donation, paymentId) {
     ...donation,
     eighty_g_receipt_status: "issued",
     eighty_g_receipt_number: receiptNumber,
-    eighty_g_receipt_pdf_url: signed.signedURL
-      ? `${getEnv("SUPABASE_URL").replace(/\/$/, "")}/storage/v1${signed.signedURL}`
-      : "",
   };
 }
 
@@ -336,9 +383,8 @@ export async function markDonationPaid(payment) {
   }
 
   if (donation.status === "paid") {
-    let donationForEmail = donation;
     try {
-      donationForEmail = await issueEightyGReceipt(donation, payment.id);
+      await issueEightyGReceipt(donation, payment.id);
     } catch (error) {
       console.error("80G receipt issuance failed:", error);
     }
@@ -346,6 +392,7 @@ export async function markDonationPaid(payment) {
       status: "paid",
       emailSent: donation.donor_email_sent,
       adminEmailSent: donation.admin_email_sent,
+      receiptUrl: getDonationReceiptUrl(payment.order_id),
     };
   }
 
@@ -373,6 +420,7 @@ export async function markDonationPaid(payment) {
         status: "paid",
         emailSent: current.donor_email_sent,
         adminEmailSent: current.admin_email_sent,
+        receiptUrl: getDonationReceiptUrl(payment.order_id),
       };
     }
     return { status: current?.status || "pending", emailSent: false };
@@ -387,6 +435,7 @@ export async function markDonationPaid(payment) {
   return {
     status: "paid",
     ...(await sendDonationEmails(donationForEmail, payment.id)),
+    receiptUrl: getDonationReceiptUrl(payment.order_id),
   };
 }
 

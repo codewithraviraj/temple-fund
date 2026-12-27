@@ -1,4 +1,8 @@
-import { getDonationByOrder, jsonError } from "../../server/donations.js";
+import {
+  getDonationByOrder,
+  getDonationReceiptUrl,
+  jsonError,
+} from "../../server/donations.js";
 
 export default async function handler(request, response) {
   if (request.method !== "GET") {
@@ -15,9 +19,12 @@ export default async function handler(request, response) {
   try {
     const donation = await getDonationByOrder(orderId);
     if (!donation) return jsonError(response, 404, "Donation order not found.");
+    const receiptUrl =
+      donation.status === "paid" ? getDonationReceiptUrl(orderId) : "";
     return response.status(200).json({
       status: donation.status,
       emailSent: donation.donor_email_sent,
+      receiptUrl,
     });
   } catch (error) {
     console.error("Could not retrieve donation status:", error);

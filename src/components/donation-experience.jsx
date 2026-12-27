@@ -128,6 +128,8 @@ export default function DonationExperience() {
     if (result.status === "paid") {
       setThankYou({
         email: donor.email,
+        phone: donor.phone,
+        receiptUrl: result.receiptUrl || "",
         emailSent: result.emailSent,
         amount: donationAmount,
       });
@@ -156,6 +158,8 @@ export default function DonationExperience() {
     if (result.status === "paid") {
       setThankYou({
         email: donor.email,
+        phone: donor.phone,
+        receiptUrl: result.receiptUrl || "",
         emailSent: result.emailSent,
         amount: donationAmount,
       });
@@ -183,11 +187,25 @@ export default function DonationExperience() {
       return;
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(donor.email.trim())) {
+    const email = donor.email.trim();
+    const phone = donor.phone.trim();
+    const emailValid =
+      !email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    const phoneValid = /^[+]?[\d\s-]{10,16}$/.test(phone);
+
+    if (!emailValid) {
       setErrorMessage(
         isHindi
           ? "कृपया मान्य ईमेल पता दर्ज करें।"
           : "Please enter a valid email address.",
+      );
+      return;
+    }
+    if (!email && !phoneValid) {
+      setErrorMessage(
+        isHindi
+          ? "ईमेल नहीं है तो कृपया अपना मोबाइल नंबर दर्ज करें।"
+          : "Please enter a mobile number if you do not have an email address.",
       );
       return;
     }
@@ -476,8 +494,8 @@ export default function DonationExperience() {
           </div>
           <p className="mt-2 text-sm leading-6 text-[#705e50]">
             {isHindi
-              ? "भुगतान की पुष्टि के बाद धन्यवाद संदेश और दान की जानकारी ईमेल से भेजने के लिए विवरण दें।"
-              : "Enter your details so we can email your donation acknowledgement after payment is verified."}
+              ? "ईमेल या मोबाइल नंबर दें। ईमेल नहीं होने पर आप भुगतान के बाद मोबाइल पर संदेश भेज सकते हैं।"
+              : "Enter your email or mobile number. If you have no email, you can text the acknowledgement from your phone after payment."}
           </p>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
@@ -494,7 +512,7 @@ export default function DonationExperience() {
           </label>
           <label className="text-xs font-bold uppercase tracking-widest text-[#806c5c]">
             <Mail className="mr-2 inline" size={14} />
-            {t.donate.email} *
+            {t.donate.email}
             <input
               required
               type="email"
@@ -513,6 +531,8 @@ export default function DonationExperience() {
               autoComplete="tel"
               value={donor.phone}
               onChange={(event) => updateDonor("phone", event.target.value)}
+              required={!donor.email.trim()}
+              placeholder={isHindi ? "+91 98765 43210" : "+91 98765 43210"}
               className="mt-2 w-full rounded-xl border border-[#ddcfbd] bg-white px-4 py-3 text-sm normal-case outline-none focus:border-[#a45416]"
             />
           </label>
@@ -700,14 +720,49 @@ export default function DonationExperience() {
                 : `Your donation of ${formatINR(thankYou.amount)} has been verified.`}
             </p>
             <p className="mt-2 text-sm leading-6 text-[#705e50]">
-              {thankYou.emailSent
+              {thankYou.email
+                ? thankYou.emailSent
                 ? isHindi
                   ? `दान की जानकारी ${thankYou.email} पर भेज दी गई है।`
                   : `Donation details have been emailed to ${thankYou.email}.`
                 : isHindi
                   ? "भुगतान सफल है, लेकिन ईमेल अभी नहीं भेजा जा सका। कृपया ट्रस्ट से संपर्क करें।"
-                  : "Payment succeeded, but the email could not be sent yet. Please contact the trust."}
+                  : "Payment succeeded, but the email could not be sent yet. Please contact the trust."
+                : isHindi
+                  ? "ईमेल नहीं दिया गया। भुगतान की पुष्टि नीचे दिए गए विकल्प से मोबाइल संदेश में भेजें।"
+                  : "No email was provided. Send the payment acknowledgement by mobile message below."}
             </p>
+            {!thankYou.email && thankYou.phone && (
+              (() => {
+                const phoneDigits = thankYou.phone.replace(/\D/g, "");
+                const smsText = isHindi
+                  ? `दान के लिए धन्यवाद! राशि: ${formatINR(thankYou.amount)}। रसीद: ${thankYou.receiptUrl}`
+                  : `Thank you for your donation! Amount: ${formatINR(thankYou.amount)}. Receipt: ${thankYou.receiptUrl}`;
+                const whatsappPhone = phoneDigits.startsWith("91")
+                  ? phoneDigits
+                  : `91${phoneDigits}`;
+                return (
+                  <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                    <a
+                      href={`sms:+${phoneDigits}?body=${encodeURIComponent(smsText)}`}
+                      className="rounded-xl border border-[#d6c3ab] bg-white px-4 py-3 text-sm font-bold text-[#7e300d]"
+                    >
+                      {isHindi ? "SMS भेजें" : "Send SMS"}
+                    </a>
+                    {thankYou.receiptUrl && (
+                      <a
+                        href={`https://wa.me/${whatsappPhone}?text=${encodeURIComponent(smsText)}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800"
+                      >
+                        WhatsApp
+                      </a>
+                    )}
+                  </div>
+                );
+              })()
+            )}
             <button
               type="button"
               onClick={() => setThankYou(null)}
