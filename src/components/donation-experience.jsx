@@ -4,6 +4,7 @@ import {
   Check,
   Heart,
   IndianRupee,
+  LoaderCircle,
   Mail,
   Phone,
   User,
@@ -111,7 +112,10 @@ export default function DonationExperience() {
     }
   }, [donor.eightyGRequested, eightyGEligible]);
 
-  const checkPaymentStatus = async (currentOrderId) => {
+  const checkPaymentStatus = async (
+    currentOrderId,
+    { markPending = true } = {},
+  ) => {
     const response = await fetch(
       `/api/donations/status?orderId=${encodeURIComponent(currentOrderId)}`,
     );
@@ -131,7 +135,7 @@ export default function DonationExperience() {
       return true;
     }
 
-    setCheckoutStatus("pending");
+    if (markPending) setCheckoutStatus("pending");
     return false;
   };
 
@@ -159,11 +163,14 @@ export default function DonationExperience() {
       return;
     }
 
-    setCheckoutStatus("pending");
+    setCheckoutStatus("verifying");
     for (let attempt = 0; attempt < 10; attempt += 1) {
       await wait(1500);
-      if (await checkPaymentStatus(currentOrderId)) return;
+      if (await checkPaymentStatus(currentOrderId, { markPending: false })) {
+        return;
+      }
     }
+    setCheckoutStatus("pending");
   };
 
   const startCheckout = async () => {
@@ -708,6 +715,29 @@ export default function DonationExperience() {
             >
               {isHindi ? "बंद करें" : "Close"}
             </button>
+          </div>
+        </div>
+      )}
+      {checkoutStatus === "verifying" && !thankYou && (
+        <div
+          className="fixed inset-0 z-[70] grid place-items-center bg-black/55 p-4"
+          role="status"
+          aria-live="assertive"
+          aria-label={
+            isHindi ? "भुगतान की पुष्टि हो रही है" : "Verifying your payment"
+          }
+        >
+          <div className="flex flex-col items-center gap-5 text-center text-white">
+            <LoaderCircle
+              size={64}
+              strokeWidth={2}
+              className="animate-spin text-white"
+            />
+            <p className="text-base font-semibold">
+              {isHindi
+                ? "कृपया प्रतीक्षा करें, हम आपके भुगतान की पुष्टि कर रहे हैं..."
+                : "Please wait while we confirm your payment..."}
+            </p>
           </div>
         </div>
       )}
