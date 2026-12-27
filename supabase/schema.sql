@@ -5,7 +5,7 @@ create table if not exists public.donations (
   amount_rupees numeric(12, 2) not null check (amount_rupees > 0),
   currency text not null default 'INR' check (currency = 'INR'),
   donor_name text not null,
-  donor_email text,
+  donor_email text not null,
   donor_phone text,
   public_opt_in boolean not null default false,
   public_display_name text,
