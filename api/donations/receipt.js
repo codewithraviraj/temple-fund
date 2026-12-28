@@ -4,6 +4,7 @@ import {
   getDonationByOrder,
   getEnv,
   jsonError,
+  signReceiptOrderId,
   verifyHmac,
 } from "../../server/donations.js";
 
@@ -17,12 +18,25 @@ export default async function handler(request, response) {
     typeof request.query?.orderId === "string" ? request.query.orderId : "";
   const signature =
     typeof request.query?.signature === "string" ? request.query.signature : "";
+  const receiptType =
+    typeof request.query?.type === "string" ? request.query.type : "donation";
   if (!/^order_[A-Za-z0-9]+$/.test(orderId)) {
     return jsonError(response, 400, "A valid payment order is required.");
   }
+  if (!["donation", "80g"].includes(receiptType)) {
+    return jsonError(response, 400, "A valid receipt type is required.");
+  }
 
   try {
-    if (!verifyHmac(orderId, signature, getEnv("RAZORPAY_KEY_SECRET"))) {
+    const secret = getEnv("RAZORPAY_KEY_SECRET");
+    const signatureIsValid =
+      verifyHmac(
+        `${orderId}|${receiptType}`,
+        signature,
+        secret,
+      ) ||
+      (!request.query?.type && verifyHmac(orderId, signature, secret));
+    if (!signatureIsValid) {
       return jsonError(response, 403, "The receipt link is invalid.");
     }
 
@@ -32,11 +46,14 @@ export default async function handler(request, response) {
       return jsonError(response, 409, "The donation receipt is not available yet.");
     }
 
-    if (
-      donation.eighty_g_requested &&
-      donation.eighty_g_receipt_status === "issued" &&
-      donation.eighty_g_receipt_pdf_path
-    ) {
+    if (receiptType === "80g") {
+      if (
+        !donation.eighty_g_requested ||
+        donation.eighty_g_receipt_status !== "issued" ||
+        !donation.eighty_g_receipt_pdf_path
+      ) {
+        return jsonError(response, 404, "The 80G receipt has not been issued.");
+      }
       const pdf = await downloadSupabaseStorageObject(
         "80g-receipts",
         donation.eighty_g_receipt_pdf_path,

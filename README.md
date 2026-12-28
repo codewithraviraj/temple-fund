@@ -40,8 +40,9 @@ complete donation flow.
    `{{receipt_url}}`, `{{eighty_g_receipt_url}}`, and
    `{{eighty_g_receipt_number}}`.
    Add a link in the donor acknowledgement template with URL
-   `{{receipt_url}}` and text such as “Download donation receipt”. The same link serves the issued 80G PDF when
-   applicable; `{{eighty_g_receipt_url}}` is provided only when an 80G receipt
+   `{{receipt_url}}` and text such as “Download donation receipt”. This always
+   downloads the payment acknowledgement. Add a separate 80G link using
+   `{{eighty_g_receipt_url}}`; that URL is populated only when an 80G receipt
    was successfully issued. Receipt links are signed. Set `PUBLIC_APP_URL` to
    the deployed site's base URL in Vercel so the links use the production host.
 4. **Vercel environment:** Add every variable from [`.env.example`](./.env.example)

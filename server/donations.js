@@ -54,9 +54,9 @@ export function getEnv(name) {
   return value;
 }
 
-export function signReceiptOrderId(orderId) {
+export function signReceiptOrderId(orderId, receiptType = "donation") {
   return createHmac("sha256", getEnv("RAZORPAY_KEY_SECRET"))
-    .update(orderId)
+    .update(`${orderId}|${receiptType}`)
     .digest("hex");
 }
 
@@ -75,10 +75,14 @@ function getPublicAppUrl() {
   ).origin;
 }
 
-export function getDonationReceiptUrl(orderId) {
+export function getDonationReceiptUrl(orderId, receiptType = "donation") {
+  if (!["donation", "80g"].includes(receiptType)) {
+    throw new Error("Invalid donation receipt type.");
+  }
   const url = new URL("/api/donations/receipt", getPublicAppUrl());
   url.searchParams.set("orderId", orderId);
-  url.searchParams.set("signature", signReceiptOrderId(orderId));
+  url.searchParams.set("type", receiptType);
+  url.searchParams.set("signature", signReceiptOrderId(orderId, receiptType));
   return url.toString();
 }
 
@@ -211,6 +215,10 @@ async function sendEmail(templateId, templateParams) {
 
 async function sendDonationEmails(donation, paymentId) {
   const receiptUrl = getDonationReceiptUrl(donation.razorpay_order_id);
+  const eightyGReceiptUrl = getDonationReceiptUrl(
+    donation.razorpay_order_id,
+    "80g",
+  );
   const sharedParams = {
     donation_id: donation.id,
     donor_name: donation.donor_name,
@@ -228,7 +236,7 @@ async function sendDonationEmails(donation, paymentId) {
     eighty_g_receipt_url:
       donation.eighty_g_receipt_status === "issued" &&
       donation.eighty_g_receipt_pdf_path
-        ? receiptUrl
+        ? eightyGReceiptUrl
         : "",
     temple_name: "Sri Sri 108 Sarwjanik Maa Kali Balajee Babosa Mandir",
     temple_email: getEnv("TEMPLE_NOTIFICATION_EMAIL"),
