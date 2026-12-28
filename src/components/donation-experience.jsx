@@ -510,6 +510,7 @@ export default function DonationExperience() {
             {t.donate.phone}
             <input
               type="tel"
+              inputMode="tel"
               autoComplete="tel"
               value={donor.phone}
               onChange={(event) => updateDonor("phone", event.target.value)}
@@ -584,6 +585,9 @@ export default function DonationExperience() {
               <input
                 required
                 maxLength={10}
+                inputMode="text"
+                autoCapitalize="characters"
+                autoComplete="off"
                 value={donor.pan}
                 onChange={(event) =>
                   updateDonor("pan", event.target.value.toUpperCase())
@@ -630,6 +634,29 @@ export default function DonationExperience() {
             ? "Razorpay Checkout में उपलब्ध UPI, कार्ड और अन्य भुगतान विकल्पों से भुगतान करें। धन्यवाद संदेश केवल भुगतान की पुष्टि के बाद दिखेगा।"
             : "Pay using UPI, cards, and other methods enabled in Razorpay Checkout. We show the thank-you confirmation only after payment is verified."}
         </p>
+        <ol className="mt-4 grid grid-cols-3 gap-2" aria-label="Donation process">
+          {[
+            isHindi ? "दान राशि" : "Choose",
+            isHindi ? "सुरक्षित भुगतान" : "Pay securely",
+            isHindi ? "पुष्टि" : "Get confirmed",
+          ].map((step, index) => (
+            <li
+              key={step}
+              className={`rounded-xl px-2 py-3 text-center text-xs font-bold ${
+                index === 2 && checkoutStatus === "paid"
+                  ? "bg-green-100 text-green-800"
+                  : index === 1 && busy
+                    ? "bg-amber-100 text-amber-900"
+                    : "bg-white text-[#705e50]"
+              }`}
+            >
+              <span className="mx-auto mb-1 grid h-6 w-6 place-items-center rounded-full border border-current text-[11px]">
+                {index + 1}
+              </span>
+              {step}
+            </li>
+          ))}
+        </ol>
         <button
           type="button"
           onClick={startCheckout}

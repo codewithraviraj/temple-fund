@@ -10,7 +10,7 @@ import {
   Utensils,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import { CONFIG } from "../data/config";
+import { CONFIG, formatINR } from "../data/config";
 import DonorWall from "../components/donor-wall";
 import {
   CampaignCallout,
@@ -90,6 +90,35 @@ export default function Home({ onDonate }) {
               />
               <TrustPill icon={<Landmark size={16} />} text={isHindi ? "मंदिर जीर्णोद्धार" : "Temple renovation"} />
               <TrustPill icon={<QrCode size={16} />} text={isHindi ? "UPI एवं कार्ड दान" : "UPI & card giving"} />
+            </div>
+            <div className="mt-6 max-w-2xl rounded-2xl border border-[#eadcca] bg-white/80 p-4 backdrop-blur">
+              <div className="flex items-end justify-between gap-4">
+                <div>
+                  <div className="text-xs font-bold uppercase tracking-[0.14em] text-[#9b5d25]">
+                    {isHindi ? "अभियान प्रगति" : "Campaign progress"}
+                  </div>
+                  <div className="mt-1 font-serif text-2xl font-semibold text-[#4b2416]">
+                    {formatINR(CONFIG.campaign.raised)}
+                  </div>
+                </div>
+                <div className="text-right text-xs leading-5 text-[#756154]">
+                  {isHindi ? "लक्ष्य" : "Goal"} <strong className="text-[#4b2416]">{formatINR(CONFIG.campaign.goal)}</strong>
+                  <div>{CONFIG.campaign.donors.toLocaleString("en-IN")} {isHindi ? "अभियान दाता" : "campaign donors"}</div>
+                </div>
+              </div>
+              <div
+                className="mt-3 h-2 overflow-hidden rounded-full bg-[#eadcca]"
+                role="progressbar"
+                aria-label={isHindi ? "अभियान प्रगति" : "Campaign progress"}
+                aria-valuemin={0}
+                aria-valuemax={CONFIG.campaign.goal}
+                aria-valuenow={CONFIG.campaign.raised}
+              >
+                <div
+                  className="h-full rounded-full bg-[#9c3b0d]"
+                  style={{ width: `${Math.min(100, (CONFIG.campaign.raised / CONFIG.campaign.goal) * 100)}%` }}
+                />
+              </div>
             </div>
           </div>
           <div className="relative min-h-[520px] overflow-hidden rounded-[2rem] bg-[#3f1b10] shadow-[0_25px_80px_rgba(68,32,22,.22)]">

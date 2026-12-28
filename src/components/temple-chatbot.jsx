@@ -362,7 +362,7 @@ export default function TempleChatbot({ onDonate }) {
       <button
         type="button"
         onClick={() => setOpen((current) => !current)}
-        className="fixed bottom-3 right-3 z-40 grid h-12 w-12 place-items-center rounded-full bg-[#8f2d0c] text-white shadow-[0_14px_35px_rgba(143,45,12,.35)] transition hover:-translate-y-1 sm:bottom-4 sm:right-4 sm:h-14 sm:w-14"
+        className="fixed bottom-20 right-3 z-40 grid h-12 w-12 place-items-center rounded-full bg-[#8f2d0c] text-white shadow-[0_14px_35px_rgba(143,45,12,.35)] transition hover:-translate-y-1 sm:bottom-4 sm:right-4 sm:h-14 sm:w-14"
         aria-label={open ? t.close : t.open}
         aria-expanded={open}
       >

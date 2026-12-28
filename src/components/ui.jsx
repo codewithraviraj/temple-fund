@@ -43,7 +43,7 @@ export function PageShell({ title, subtitle, children }) {
         <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#9b5d25]">
           {CONFIG.shortName}
         </div>
-        <h1 className="mt-3 font-serif text-5xl font-semibold text-[#4b2416]">
+        <h1 className="mt-3 font-serif text-4xl font-semibold text-[#4b2416] sm:text-5xl">
           {title}
         </h1>
         <p className="mt-4 text-lg leading-8 text-[#746255]">{subtitle}</p>

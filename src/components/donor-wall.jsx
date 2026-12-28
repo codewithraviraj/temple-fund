@@ -47,26 +47,35 @@ export default function DonorWall({ preview = false, page = 1, onPageChange }) {
 
       {error ? (
         <div
-          role="alert"
-          className="mt-6 flex flex-col gap-3 rounded-xl bg-red-50 p-4 text-sm text-red-800 sm:flex-row sm:items-center sm:justify-between"
+          role="status"
+          className="mt-6 flex flex-col gap-3 rounded-xl border border-[#eadfcf] bg-white p-4 text-sm text-[#705e50] sm:flex-row sm:items-center sm:justify-between"
         >
           <span className="flex items-center gap-2">
-            <AlertCircle size={17} />
-            {error}
+            <AlertCircle size={17} className="shrink-0 text-[#9b5d25]" />
+            Donor updates are temporarily unavailable. Your contribution and privacy remain protected.
           </span>
           <button
             type="button"
             onClick={loadDonations}
-            className="inline-flex items-center gap-2 font-bold underline"
+            className="inline-flex items-center justify-center gap-2 rounded-full border border-[#d9c7af] px-4 py-2 font-bold text-[#7e300d]"
           >
             <RefreshCw size={14} />
             Try again
           </button>
         </div>
       ) : loading ? (
-        <p className="mt-6 text-sm text-[#705e50]" aria-live="polite">
-          Loading verified donations...
-        </p>
+        <div className="mt-6" aria-live="polite" aria-label="Loading verified donations">
+          <div className="grid gap-3 sm:grid-cols-2">
+            {[0, 1].map((item) => (
+              <div key={item} className="h-24 animate-pulse rounded-2xl bg-[#eee1cf]" />
+            ))}
+          </div>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {[0, 1, 2, 3].map((item) => (
+              <div key={item} className="h-16 animate-pulse rounded-xl bg-white" />
+            ))}
+          </div>
+        </div>
       ) : (
         <>
           <div className="mt-6 grid gap-3 sm:grid-cols-2">

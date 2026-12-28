@@ -37,7 +37,7 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#fbf7ef] text-[#2b2119]">
+    <div className="min-h-screen bg-[#fbf7ef] pb-20 text-[#2b2119] sm:pb-0">
       {!isAdminPage && <SiteHeader onDonate={onDonate} />}
 
       <Suspense
@@ -60,7 +60,7 @@ function App() {
 
           <Route
             path="/about"
-            element={<About />}
+            element={<About onDonate={onDonate} />}
           />
 
           <Route
@@ -108,6 +108,18 @@ function App() {
             setDonationOpen(false)
           }
         />
+      )}
+
+      {!isAdminPage && !donationOpen && (
+        <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-[#e5d4bf] bg-[#fffaf2]/95 p-3 backdrop-blur sm:hidden">
+          <button
+            type="button"
+            onClick={onDonate}
+            className="w-full rounded-full bg-[#9c3b0d] px-5 py-3 text-sm font-bold text-white shadow-lg"
+          >
+            Donate with Shraddha
+          </button>
+        </div>
       )}
 
       {!isAdminPage && <TempleChatbot onDonate={onDonate} />}

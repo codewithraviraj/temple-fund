@@ -25,6 +25,7 @@ export const CONFIG = {
     summary:
       "Help us repair the ancient roof, renew the prayer hall, and keep daily annadanam and Vedic learning accessible to every devotee.",
     goal: 1200000,
+    // Static campaign display values until live verified reporting is enabled.
     raised: 836450,
     donors: 1248,
     endDate: "31 December 2026",
@@ -238,32 +239,49 @@ export const CONFIG = {
 
   gallery: [
     {
-      title: "Morning aarti",
-      category: "Daily Seva",
-      image: "",
+      title: { en: "Temple view", hi: "मंदिर का दृश्य" },
+      category: { en: "Temple", hi: "मंदिर" },
+      description: {
+        en: "A view of the temple supported by this community seva campaign.",
+        hi: "इस सामुदायिक सेवा अभियान से समर्थित मंदिर का दृश्य।",
+      },
+      image: "/src/assets/temple/temple.jpeg",
     },
     {
-      title: "Temple courtyard",
-      category: "Heritage",
-      image:
-        "https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=1400&q=85",
+      title: { en: "Temple pillars", hi: "मंदिर के स्तंभ" },
+      category: { en: "Renovation", hi: "जीर्णोद्धार" },
+      description: {
+        en: "Pillar seva supports temple structure and renovation work.",
+        hi: "स्तंभ सेवा मंदिर के ढांचे और जीर्णोद्धार कार्य का समर्थन करती है।",
+      },
+      image: "/images/materials/pillar.svg",
     },
     {
-      title: "Deity darshan",
-      category: "Darshan",
-      image: "",
+      title: { en: "Temple dome", hi: "मंदिर का गुंबद" },
+      category: { en: "Renovation", hi: "जीर्णोद्धार" },
+      description: {
+        en: "Dome sponsorship supports the temple restoration campaign.",
+        hi: "गुंबद सेवा मंदिर जीर्णोद्धार अभियान का समर्थन करती है।",
+      },
+      image: "/images/materials/gumbad.svg",
     },
     {
-      title: "Festival lamps",
-      category: "Festivals",
-      image:
-        "https://images.unsplash.com/photo-1604762524889-3e2fcc145683?auto=format&fit=crop&w=1400&q=85",
+      title: { en: "Construction materials", hi: "निर्माण सामग्री" },
+      category: { en: "Renovation", hi: "जीर्णोद्धार" },
+      description: {
+        en: "Bricks, cement, sand, stone and other materials support construction seva.",
+        hi: "ईंट, सीमेंट, बालू, पत्थर और अन्य सामग्री निर्माण सेवा का समर्थन करती है।",
+      },
+      image: "/images/materials/bricks.jpg",
     },
     {
-      title: "Veda pathashala",
-      category: "Learning",
-      image:
-        "https://images.unsplash.com/photo-1519817650390-64a93db511aa?auto=format&fit=crop&w=1400&q=85",
+      title: { en: "Flooring seva", hi: "फर्श सेवा" },
+      category: { en: "Renovation", hi: "जीर्णोद्धार" },
+      description: {
+        en: "Tiles and finishing materials support temple halls and pathways.",
+        hi: "टाइलें और सजावट सामग्री मंदिर के हॉल और मार्ग का समर्थन करती हैं।",
+      },
+      image: "/images/materials/tiles.jpg",
     },
   ],
 
