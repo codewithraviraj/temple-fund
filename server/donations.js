@@ -381,6 +381,7 @@ async function issueEightyGReceipt(donation, paymentId) {
     ...donation,
     eighty_g_receipt_status: "issued",
     eighty_g_receipt_number: receiptNumber,
+    eighty_g_receipt_pdf_path: path,
     eighty_g_receipt_pdf_url: signed.signedURL
       ? `${getEnv("SUPABASE_URL").replace(/\/$/, "")}/storage/v1${signed.signedURL}`
       : "",
