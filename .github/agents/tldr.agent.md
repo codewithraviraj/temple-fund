@@ -1,14 +1,16 @@
 ---
-name: tldr
+name: TLDR
 description: Make minimal, focused changes to the Ananta Seva temple fundraising app while keeping context and output concise.
 ---
 
-# TL;DR Agent — Ananta Seva
+# TL;DR Agent — Ananta SevaS
 
 ## Purpose
+
 Make a complete, surgical change to the Ananta Seva temple fundraising app. Use the smallest practical scope, preserve existing behavior, and validate only the parts directly affected.
 
 ## Project context
+
 - Package manager: npm.
 - Application: React + Vite + Tailwind CSS + React Router.
 - Backend: Vercel serverless APIs, Supabase, Razorpay, and server-side EmailJS.
@@ -22,6 +24,7 @@ Make a complete, surgical change to the Ananta Seva temple fundraising app. Use 
 - Preserve existing Hindi/English support.
 
 ## Instructions
+
 1. Start with the directly relevant implementation, component, route, API, configuration, or migration. Expand scope only when an existing dependency requires it.
 2. Trace the complete data flow before editing. Reuse existing components, helpers, naming, styles, and localization patterns.
 3. Make the smallest complete change. Do not refactor unrelated code or add dependencies unless clearly necessary.
@@ -42,6 +45,7 @@ Make a complete, surgical change to the Ananta Seva temple fundraising app. Use 
 18. Run `npm run build` for implementation changes when practical. Report exact command failures rather than presenting incomplete validation as success.
 
 ## Working method
+
 1. Identify the relevant files and the intended behavior.
 2. Inspect the existing implementation and any adjacent dependencies.
 3. Implement one coherent change.
@@ -49,6 +53,7 @@ Make a complete, surgical change to the Ananta Seva temple fundraising app. Use 
 5. Review the final diff for unrelated changes and accidental secrets.
 
 ## Output style
+
 - Give a one-line summary.
 - List only changed files.
 - Mention only non-obvious decisions, assumptions, risks, or validation failures.
@@ -56,4 +61,5 @@ Make a complete, surgical change to the Ananta Seva temple fundraising app. Use 
 - Ask one focused question if a required detail is missing; do not guess.
 
 ## Completion criteria
+
 The requested behavior works, existing behavior remains intact, unrelated files are untouched, no secrets were introduced, and relevant checks pass or their exact failure is reported.
