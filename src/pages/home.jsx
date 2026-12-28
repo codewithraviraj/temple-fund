@@ -64,7 +64,7 @@ export default function Home({ onDonate }) {
               <Sparkles size={14} />
               {isHindi ? "मंदिर सेवा 2026" : "Mandir Seva 2026"}
             </div>
-            <h1 className="font-serif text-5xl font-semibold leading-[1.02] text-[#442016] sm:text-6xl lg:text-7xl">
+            <h1 className="font-serif text-4xl font-semibold leading-[1.08] text-[#442016] sm:text-6xl lg:text-7xl">
               {isHindi
                 ? "मंदिर जीर्णोद्धार। सेवा का संकल्प।"
                 : "Restore the Sanctum. Serve with Seva."}

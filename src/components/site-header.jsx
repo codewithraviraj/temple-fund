@@ -26,7 +26,7 @@ export default function SiteHeader({ onDonate }) {
     <>
       {/* TOP CAMPAIGN BAR */}
 
-      <div className="bg-[#4b1b0d] px-4 py-2 text-center text-[11px] font-semibold uppercase tracking-[0.22em] text-amber-50/90">
+      <div className="bg-[#4b1b0d] px-3 py-2 text-center text-[9px] font-semibold uppercase leading-4 tracking-[0.12em] text-amber-50/90 sm:text-[11px] sm:tracking-[0.22em]">
         {language === "en"
           ? "A sacred place deserves a lasting tomorrow · Campaign closes"
           : "एक पवित्र स्थान का भविष्य सुरक्षित होना चाहिए · अभियान समाप्त होगा"}{" "}
@@ -49,8 +49,9 @@ export default function SiteHeader({ onDonate }) {
             </div>
 
             <div>
-              <div className="mt-1 max-w-[220px] text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8b7564] sm:tracking-[0.18em]">
-                {CONFIG.templeName}
+              <div className="mt-1 max-w-[150px] text-[9px] font-semibold uppercase leading-4 tracking-[0.08em] text-[#8b7564] sm:max-w-[220px] sm:text-[10px] sm:tracking-[0.18em]">
+                <span className="sm:hidden">Maa Kali Balajee Babosa Mandir</span>
+                <span className="hidden sm:inline">{CONFIG.templeName}</span>
               </div>
             </div>
           </Link>

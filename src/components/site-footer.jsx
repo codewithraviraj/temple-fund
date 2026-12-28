@@ -19,31 +19,6 @@ export default function SiteFooter({ onDonate }) {
           <div className="mt-5 flex gap-3">
             <a
               className="grid h-10 w-10 place-items-center rounded-full border border-white/10"
-              href="#"
-              aria-label="Instagram"
-            >
-              <svg
-                width="17"
-                height="17"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                aria-hidden="true"
-              >
-                <rect x="3" y="3" width="18" height="18" rx="5" />
-                <circle cx="12" cy="12" r="4" />
-                <circle
-                  cx="17.5"
-                  cy="6.5"
-                  r="1"
-                  fill="currentColor"
-                  stroke="none"
-                />
-              </svg>
-            </a>
-            <a
-              className="grid h-10 w-10 place-items-center rounded-full border border-white/10"
               href={`mailto:${CONFIG.contactEmail}`}
               aria-label="Email"
             >
@@ -90,7 +65,6 @@ export default function SiteFooter({ onDonate }) {
             >
               Quick donate
             </button>
-            <div>{CONFIG.phone}</div>
           </div>
         </div>
       </div>
