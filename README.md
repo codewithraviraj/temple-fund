@@ -60,6 +60,21 @@ complete donation flow.
    `paid` in Supabase, and the donor wall updates. Switch to live keys only
    after this succeeds.
 
+## Private admin dashboard
+
+The private dashboard is available at `/admin`. Set `SUPABASE_ANON_KEY` and
+`ADMIN_EMAILS` in the Vercel project environment. `ADMIN_EMAILS` is a
+comma-separated allowlist. Create each administrator as a user in Supabase
+Authentication (disable public sign-ups), then add that account's email to the
+allowlist. The dashboard authenticates through Supabase and uses an HttpOnly,
+SameSite=Strict session cookie; donation data is fetched server-side using the
+service-role key. Never expose the service-role key to browser code.
+
+The first version is read-only: it shows donation/payment/80G receipt status,
+supports status/search filters and pagination, and exports the currently
+displayed page to CSV. Receipt re-sending, refunds, and donor data edits are not
+available yet.
+
 ## Donation data and privacy
 
 The server creates a Razorpay order, verifies checkout signatures and captured

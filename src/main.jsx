@@ -4,6 +4,7 @@ import {
   BrowserRouter,
   Routes,
   Route,
+  useLocation,
 } from "react-router-dom";
 
 import "./styles.css";
@@ -23,10 +24,13 @@ const Stories = React.lazy(() => import("./pages/stories"));
 const Donate = React.lazy(() => import("./pages/donate"));
 const Contact = React.lazy(() => import("./pages/contact"));
 const Donors = React.lazy(() => import("./pages/donors"));
+const Admin = React.lazy(() => import("./pages/admin"));
 
 function App() {
+  const location = useLocation();
   const [donationOpen, setDonationOpen] =
     useState(false);
+  const isAdminPage = location.pathname.startsWith("/admin");
 
   const onDonate = () => {
     setDonationOpen(true);
@@ -34,7 +38,7 @@ function App() {
 
   return (
     <div className="min-h-screen bg-[#fbf7ef] text-[#2b2119]">
-      <SiteHeader onDonate={onDonate} />
+      {!isAdminPage && <SiteHeader onDonate={onDonate} />}
 
       <Suspense
         fallback={
@@ -87,6 +91,7 @@ function App() {
             path="/donors"
             element={<Donors />}
           />
+          <Route path="/admin/*" element={<Admin />} />
 
           <Route
             path="*"
@@ -95,9 +100,9 @@ function App() {
         </Routes>
       </Suspense>
 
-      <SiteFooter onDonate={onDonate} />
+      {!isAdminPage && <SiteFooter onDonate={onDonate} />}
 
-      {donationOpen && (
+      {!isAdminPage && donationOpen && (
         <DonationModal
           onClose={() =>
             setDonationOpen(false)
@@ -105,7 +110,7 @@ function App() {
         />
       )}
 
-      <TempleChatbot onDonate={onDonate} />
+      {!isAdminPage && <TempleChatbot onDonate={onDonate} />}
     </div>
   );
 }
