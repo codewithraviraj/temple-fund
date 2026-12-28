@@ -19,6 +19,7 @@ export default function SiteHeader({ onDonate }) {
     [t.nav.seva, "/seva"],
     [t.nav.gallery, "/gallery"],
     [t.nav.stories, "/stories"],
+    [t.nav.donors, "/donors"],
   ];
 
   return (

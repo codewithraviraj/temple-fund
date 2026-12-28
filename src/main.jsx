@@ -22,6 +22,7 @@ const Gallery = React.lazy(() => import("./pages/gallery"));
 const Stories = React.lazy(() => import("./pages/stories"));
 const Donate = React.lazy(() => import("./pages/donate"));
 const Contact = React.lazy(() => import("./pages/contact"));
+const Donors = React.lazy(() => import("./pages/donors"));
 
 function App() {
   const [donationOpen, setDonationOpen] =
@@ -81,6 +82,10 @@ function App() {
           <Route
             path="/contact"
             element={<Contact />}
+          />
+          <Route
+            path="/donors"
+            element={<Donors />}
           />
 
           <Route

@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { AlertCircle, Heart, RefreshCw } from "lucide-react";
+import { AlertCircle, ChevronLeft, ChevronRight, Heart, RefreshCw } from "lucide-react";
+import { Link } from "react-router-dom";
 import { formatINR } from "../data/config";
 import { SectionIntro } from "./ui";
 
-export default function DonorWall() {
+export default function DonorWall({ preview = false, page = 1, onPageChange }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -12,7 +13,8 @@ export default function DonorWall() {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch("/api/donations/list");
+      const limit = preview ? 4 : 10;
+      const response = await fetch(`/api/donations/list?page=${page}&limit=${limit}`);
       if (!response.headers.get("content-type")?.includes("application/json")) {
         throw new Error(
           "The donor list is available on the deployed site or when running with Vercel CLI.",
@@ -29,7 +31,7 @@ export default function DonorWall() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [preview, page]);
 
   useEffect(() => {
     loadDonations();
@@ -116,6 +118,43 @@ export default function DonorWall() {
               No donors have opted in to public recognition yet. Verified
               donations are still included in the totals above.
             </p>
+          )}
+
+          {preview ? (
+            <Link
+              to="/donors"
+              className="mt-6 inline-flex items-center gap-2 rounded-full border border-[#d9c7af] bg-white px-5 py-2.5 text-sm font-bold text-[#7e300d] hover:border-[#b9743e]"
+            >
+              View all donors
+              <ChevronRight size={16} />
+            </Link>
+          ) : (
+            <nav
+              className="mt-7 flex items-center justify-between gap-4 border-t border-[#eadfcf] pt-5"
+              aria-label="Donor list pagination"
+            >
+              <button
+                type="button"
+                onClick={() => onPageChange(Math.max(1, page - 1))}
+                disabled={page <= 1}
+                className="inline-flex items-center gap-2 rounded-full border border-[#d9c7af] bg-white px-4 py-2 text-sm font-bold text-[#7e300d] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronLeft size={16} />
+                Previous
+              </button>
+              <span className="text-sm font-semibold text-[#705e50]">
+                Page {page} of {data.totalPages}
+              </span>
+              <button
+                type="button"
+                onClick={() => onPageChange(Math.min(data.totalPages, page + 1))}
+                disabled={page >= data.totalPages}
+                className="inline-flex items-center gap-2 rounded-full border border-[#d9c7af] bg-white px-4 py-2 text-sm font-bold text-[#7e300d] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Next
+                <ChevronRight size={16} />
+              </button>
+            </nav>
           )}
         </>
       )}

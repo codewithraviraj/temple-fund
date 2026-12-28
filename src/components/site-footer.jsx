@@ -68,6 +68,9 @@ export default function SiteFooter({ onDonate }) {
             <Link className="block hover:text-white" to="/stories">
               Stories
             </Link>
+            <Link className="block hover:text-white" to="/donors">
+              Donors
+            </Link>
           </div>
         </div>
         <div>
