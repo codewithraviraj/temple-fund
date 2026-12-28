@@ -54,6 +54,34 @@ export function getEnv(name) {
   return value;
 }
 
+export function signReceiptOrderId(orderId) {
+  return createHmac("sha256", getEnv("RAZORPAY_KEY_SECRET"))
+    .update(orderId)
+    .digest("hex");
+}
+
+function getPublicAppUrl() {
+  const configuredUrl =
+    process.env.PUBLIC_APP_URL?.trim() ||
+    process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim() ||
+    process.env.VERCEL_URL?.trim();
+  if (!configuredUrl) {
+    throw new Error(
+      "Set PUBLIC_APP_URL or deploy with a Vercel URL to create receipt links.",
+    );
+  }
+  return new URL(
+    configuredUrl.startsWith("http") ? configuredUrl : `https://${configuredUrl}`,
+  ).origin;
+}
+
+export function getDonationReceiptUrl(orderId) {
+  const url = new URL("/api/donations/receipt", getPublicAppUrl());
+  url.searchParams.set("orderId", orderId);
+  url.searchParams.set("signature", signReceiptOrderId(orderId));
+  return url.toString();
+}
+
 export async function supabaseRequest(path, options = {}) {
   const url = getEnv("SUPABASE_URL").replace(/\/$/, "");
   const serviceKey = getEnv("SUPABASE_SERVICE_ROLE_KEY");
@@ -95,6 +123,26 @@ async function supabaseStorage(path, options = {}) {
   }
   if (response.status === 204) return null;
   return response.json();
+}
+
+export async function downloadSupabaseStorageObject(bucket, path) {
+  const url = getEnv("SUPABASE_URL").replace(/\/$/, "");
+  const serviceKey = getEnv("SUPABASE_SERVICE_ROLE_KEY");
+  const response = await fetch(
+    `${url}/storage/v1/object/${bucket}/${encodeURI(path)}`,
+    {
+      headers: {
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
+      },
+    },
+  );
+  if (!response.ok) {
+    const details = await response.text();
+    console.error("Supabase receipt download failed:", response.status, details);
+    throw new Error("The donation receipt could not be downloaded.");
+  }
+  return Buffer.from(await response.arrayBuffer());
 }
 
 export async function razorpayRequest(path, options = {}) {
@@ -162,6 +210,7 @@ async function sendEmail(templateId, templateParams) {
 }
 
 async function sendDonationEmails(donation, paymentId) {
+  const receiptUrl = getDonationReceiptUrl(donation.razorpay_order_id);
   const sharedParams = {
     donation_id: donation.id,
     donor_name: donation.donor_name,
@@ -172,10 +221,15 @@ async function sendDonationEmails(donation, paymentId) {
     donation_type: donation.donation_type,
     item_summary: donation.item_summary || "",
     payment_id: paymentId,
-    donation_date: new Date().toISOString(),
+    donation_date: donation.paid_at || new Date().toISOString(),
     public_opt_in: donation.public_opt_in ? "Yes" : "No",
     eighty_g_receipt_number: donation.eighty_g_receipt_number || "",
-    eighty_g_receipt_url: donation.eighty_g_receipt_pdf_url || "",
+    receipt_url: receiptUrl,
+    eighty_g_receipt_url:
+      donation.eighty_g_receipt_status === "issued" &&
+      donation.eighty_g_receipt_pdf_path
+        ? receiptUrl
+        : "",
     temple_name: "Sri Sri 108 Sarwjanik Maa Kali Balajee Babosa Mandir",
     temple_email: getEnv("TEMPLE_NOTIFICATION_EMAIL"),
   };
@@ -333,6 +387,9 @@ export async function markDonationPaid(payment) {
     payment.currency !== "INR"
   ) {
     throw new Error("Payment amount does not match the donation order.");
+  }
+  if (payment.status === "captured") {
+    getDonationReceiptUrl(donation.razorpay_order_id);
   }
 
   if (donation.status === "paid") {

@@ -36,7 +36,14 @@ complete donation flow.
    `{{donor_email}}`, `{{donor_phone}}`, `{{donation_amount}}`,
    `{{donation_type}}`, `{{item_summary}}`, `{{payment_id}}`,
    `{{donation_id}}`, `{{donation_date}}`, `{{currency}}`,
-   `{{public_opt_in}}`, `{{temple_name}}`, and `{{temple_email}}`.
+   `{{public_opt_in}}`, `{{temple_name}}`, `{{temple_email}}`,
+   `{{receipt_url}}`, `{{eighty_g_receipt_url}}`, and
+   `{{eighty_g_receipt_number}}`.
+   Add a link in the donor acknowledgement template with URL
+   `{{receipt_url}}` and text such as “Download donation receipt”. The same link serves the issued 80G PDF when
+   applicable; `{{eighty_g_receipt_url}}` is provided only when an 80G receipt
+   was successfully issued. Receipt links are signed. Set `PUBLIC_APP_URL` to
+   the deployed site's base URL in Vercel so the links use the production host.
 4. **Vercel environment:** Add every variable from [`.env.example`](./.env.example)
    to the Vercel project's environment settings. `RAZORPAY_WEBHOOK_SECRET` is
    required when enabling webhook confirmation; local checkout verification

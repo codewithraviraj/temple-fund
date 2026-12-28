@@ -1,5 +1,6 @@
 import {
   calculateMaterialDonation,
+  getDonationReceiptUrl,
   getEnv,
   jsonError,
   razorpayRequest,
@@ -36,6 +37,7 @@ export default async function handler(request, response) {
     ]) {
       getEnv(name);
     }
+    getDonationReceiptUrl("order_configuration_check");
 
     const body = request.body || {};
     const donor = body.donor || {};
